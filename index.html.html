@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Crash Test ŽP – Rodina Novákových (2027–2029)</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --primary: #c21b17; /* Generali Česká pojišťovna červená */
+            --primary-dark: #991310;
+            --primary-light: #fef2f2;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --success: #16a34a;
+            --success-bg: #f0fdf4;
+            --warning: #d97706;
+            --warning-bg: #fffbeb;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 135px; line-height: 1.4; }
+        
+        /* Header & Stage Selector */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        header h1 { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+        header p { font-size: 0.8rem; opacity: 0.9; }
+        
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-top: 12px;
+        }
+        .tab-btn {
+            background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 4px;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: white;
+            color: var(--primary);
+            border-color: white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+        }
+        .tab-btn span { display: block; font-size: 0.65rem; font-weight: 400; opacity: 0.85; margin-top: 2px; }
+
+        /* Container */
+        .container { max-width: 650px; margin: 0 auto; padding: 14px; }
+
+        /* Story Card */
+        .story-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 14px;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+        .story-card.stage-1 { border-left-color: var(--warning); }
+        .story-card.stage-2 { border-left-color: var(--danger); }
+        .story-card.stage-3 { border-left-color: #7f1d1d; }
+        .story-title { font-weight: 700; font-size: 1rem; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .badge { font-size: 0.7rem; padding: 3px 8px; border-radius: 20px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+        .badge-0 { background: var(--primary-light); color: var(--primary); }
+        .badge-1 { background: var(--warning-bg); color: var(--warning); }
+        .badge-2 { background: var(--danger-bg); color: var(--danger); }
+        .badge-3 { background: #7f1d1d; color: white; }
+        .story-text { font-size: 0.86rem; color: #334155; }
+        .story-task {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8fafc;
+            border-radius: 8px;
+            font-size: 0.83rem;
+            font-weight: 600;
+            color: var(--primary);
+            border: 1px dashed #cbd5e1;
+        }
+
+        /* Section Card */
+        .section-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+        .section-header {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--muted);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
+        }
+        .income-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 0.88rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .income-row:last-child { border-bottom: none; }
+        .income-row.zero { color: var(--danger); text-decoration: line-through; opacity: 0.75; }
+        .income-total {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 8px;
+            margin-top: 6px;
+            border-top: 2px solid var(--border);
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        /* Reserve withdrawal box */
+        .reserve-box {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+        .reserve-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            gap: 8px;
+        }
+        .reserve-title { font-weight: 700; font-size: 0.9rem; color: #92400e; }
+        .reserve-avail { font-size: 0.8rem; font-weight: 600; color: #b45309; text-align: right; }
+        .reserve-desc { font-size: 0.78rem; color: #78350f; margin-bottom: 8px; }
+
+        /* Special Extra Expense / Action Box */
+        .extra-box {
+            background: var(--danger-bg);
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 14px;
+        }
+        .extra-box h4 { color: var(--danger); font-size: 0.88rem; margin-bottom: 4px; }
+        .extra-box p { font-size: 0.82rem; color: #7f1d1d; }
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #fecaca;
+            gap: 10px;
+        }
+        .toggle-label { font-size: 0.84rem; font-weight: 600; color: var(--text); }
+
+        /* Expense Items */
+        .cat-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--primary);
+            background: var(--primary-light);
+            padding: 5px 10px;
+            border-radius: 6px;
+            margin: 12px 0 8px 0;
+        }
+        .cat-title:first-of-type { margin-top: 0; }
+        
+        .expense-item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .expense-item:last-child { border-bottom: none; }
+        .exp-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .exp-name { font-size: 0.88rem; font-weight: 600; }
+        .exp-note { font-size: 0.74rem; color: var(--muted); display: block; }
+        .exp-val { font-size: 0.9rem; font-weight: 700; white-space: nowrap; text-align: right; }
+        .exp-val.cut { color: var(--success); }
+        
+        .slider-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        input[type="range"] {
+            flex: 1;
+            accent-color: var(--primary);
+            height: 6px;
+            cursor: pointer;
+        }
+        .step-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            width: 30px;
+            height: 28px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #334155;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .step-btn:active { background: #e2e8f0; }
+        .cut-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .cut-btn.active {
+            background: var(--danger-bg);
+            border-color: #fca5a5;
+            color: var(--danger);
+        }
+        .locked-tag {
+            font-size: 0.72rem;
+            color: var(--muted);
+            background: #f8fafc;
+            padding: 3px 8px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            display: inline-block;
+        }
+
+        /* Sticky Bottom Dashboard */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #111827;
+            color: white;
+            padding: 10px 14px;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.25);
+            z-index: 100;
+            border-top: 2px solid var(--primary);
+        }
+        .bottom-alert {
+            max-width: 650px;
+            margin: 0 auto 6px auto;
+            background: rgba(220, 38, 38, 0.25);
+            border: 1px solid #ef4444;
+            color: #fecaca;
+            font-size: 0.74rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+        .bottom-inner {
+            max-width: 650px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            text-align: center;
+        }
+        .stat-box span { display: block; font-size: 0.66rem; color: #9ca3af; text-transform: uppercase; }
+        .stat-box strong { font-size: 0.92rem; font-weight: 700; }
+        .stat-box.deficit strong { color: #f87171; }
+        .stat-box.surplus strong { color: #4ade80; }
+        .stat-box.warn strong { color: #fbbf24; }
+
+        /* Switch */
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider-sw { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .3s; border-radius: 24px; }
+        .slider-sw:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+        input:checked + .slider-sw { background-color: var(--primary); }
+        input:checked + .slider-sw:before { transform: translateX(20px); }
+
+        .reset-link {
+            display: block;
+            text-align: center;
+            margin-top: 16px;
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-decoration: underline;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Crash Test ŽP: Rodina Novákových</h1>
+    <p>Muž (38 let, řidič kamionu MKD), žena (36 let, administrativa), 2 děti (8 a 11 let)</p>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="setStage(0)">Start<span>Zdravý stav</span></button>
+        <button class="tab-btn" onclick="setStage(1)">Rok 2027<span>1 rok nemoc</span></button>
+        <button class="tab-btn" onclick="setStage(2)">Rok 2028<span>Invalidita III.</span></button>
+        <button class="tab-btn" onclick="setStage(3)">Rok 2029<span>Nesoběstačnost</span></button>
+    </div>
+</header>
+
+<div class="container">
+    <!-- Příběh a zadání -->
+    <div id="story-box" class="story-card"></div>
+
+    <!-- Výběr z rezervy (nahoře jako samostatná položka) -->
+    <div id="reserve-withdrawal-card" class="reserve-box" style="display:none;">
+        <div class="reserve-top">
+            <span class="reserve-title">💰 Měsíční výběr z finanční rezervy</span>
+            <span class="reserve-avail" id="reserve-avail-text">Dostupná rezerva: 200 000 Kč</span>
+        </div>
+        <div class="reserve-desc">Vyberte po 100 Kč, kolik měsíčně vyberete ze spořicího účtu na dorovnání rozpočtu (max. 1/12 dostupné rezervy):</div>
+        <div class="slider-wrap">
+            <button class="step-btn" onclick="stepReserveDraw(-100)">−</button>
+            <input type="range" id="reserve-slider" min="0" max="16600" step="100" value="0" oninput="updateReserveDraw(this.value)">
+            <button class="step-btn" onclick="stepReserveDraw(100)">+</button>
+            <span class="exp-val" id="reserve-draw-val" style="color:#92400e;">0 Kč / měs.</span>
+        </div>
+    </div>
+
+    <!-- Příjmy -->
+    <div class="section-card">
+        <div class="section-header">
+            <span>Měsíční příjmy a zdroje rodiny</span>
+            <span id="income-badge">Start 2027</span>
+        </div>
+        <div id="income-list"></div>
+        <div class="income-total">
+            <span>Příjmy a čerpání celkem</span>
+            <span id="total-income">80 000 Kč</span>
+        </div>
+    </div>
+
+    <!-- Mimořádné dopady dané fáze (včetně nedoplatků a úvěru z minulého roku) -->
+    <div id="extra-stage-box"></div>
+
+    <!-- Výdaje -->
+    <div class="section-card">
+        <div class="section-header">
+            <span>Podrobné měsíční výdaje</span>
+            <span id="cut-summary">Úspora: 0 Kč</span>
+        </div>
+        <div id="expense-list"></div>
+        <div class="income-total">
+            <span>Výdaje celkem</span>
+            <span id="total-expense">80 000 Kč</span>
+        </div>
+    </div>
+
+    <div class="reset-link" onclick="resetAllStages()">Resetovat celou simulaci od začátku</div>
+</div>
+
+<!-- Spodní lišta s bilancí -->
+<div class="bottom-bar">
+    <div id="bottom-alert" class="bottom-alert"></div>
+    <div class="bottom-inner">
+        <div class="stat-box" id="box-balance">
+            <span>Měsíční bilance</span>
+            <strong id="val-balance">0 Kč</strong>
+        </div>
+        <div class="stat-box" id="box-year">
+            <span>Roční bilance (12 m.)</span>
+            <strong id="val-year">0 Kč</strong>
+        </div>
+        <div class="stat-box" id="box-reserve">
+            <span>Zůstatek rezervy</span>
+            <strong id="val-reserve">200 000 Kč</strong>
+        </div>
+    </div>
+</div>
+
+<script>
+const INITIAL_RESERVE = 200000;
+const BANK_LOAN_APR = 0.089; // Aktuální průměrná sazba spotřebitelského úvěru (8,9 % p.a.)
+const LOAN_YEARS = 5; // Splatnost 5 let (60 měsíců)
+
+function calcMonthlyLoanPayment(principal, annualRate, years) {
+    if (principal <= 0) return 0;
+    const r = annualRate / 12;
+    const n = years * 12;
+    return Math.round(principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1));
+}
+
+const stages = [
+    {
+        title: "Výchozí stav: Zdravá rodina (Start 2027)",
+        badge: "Fáze 0 – Pohoda",
+        badgeClass: "badge-0",
+        cardClass: "",
+        text: "Muž jezdí mezinárodní kamionovou dopravu. Hrubá mzda je 40 000 Kč (čistého 31 800 Kč), ale dalších 25 200 Kč nosí domů v nezdaněných dietách. Žena pracuje na zkrácený úvazek (23 000 Kč čistého). Na spořicím účtu mají rezervu <strong>200 000 Kč</strong>.",
+        task: "Úkol: Prohlédněte si položky rodinného rozpočtu. Rodina žije vyrovnaně (80 000 Kč příjem / 80 000 Kč výdaje). Přepněte na Rok 2027.",
+        yearLabel: "Start 2027",
+        incomes: [
+            { name: "Muž – čistá základní mzda (z hrubé 40 000 Kč)", amount: 31800, zero: false },
+            { name: "Muž – zahraniční diety (cestovní náhrady)", amount: 25200, zero: false },
+            { name: "Žena – čistá mzda (administrativa 0,75 úvazek)", amount: 23000, zero: false }
+        ],
+        extraExpenses: []
+    },
+    {
+        title: "Rok 2027: Vážná nemoc (12 měsíců v pracovní neschopnosti)",
+        badge: "Fáze 1 – Nemoc",
+        badgeClass: "badge-1",
+        cardClass: "stage-1",
+        text: "Muž onemocní vážnou diagnózou. Léčba trvá celý rok. <strong>Diety okamžitě padají na 0 Kč.</strong> Nemocenská se počítá jen z hrubého základu 40 000 Kč (25 000 Kč čistého/měs.). Přibývají výdaje <strong>2 500 Kč/měs.</strong> za léky a cesty k lékaři.",
+        task: "Úkol skupiny: Seškrtejte výdaje a nastavte měsíční výběr z rezervy (200 000 Kč), aby účet neskončil v mínusu. Pozor: snížení záloh na energie způsobí nedoplatek v roce 2028 a mínus na účtu se přemění v bankovní půjčku!",
+        yearLabel: "Rok 2027",
+        incomes: [
+            { name: "Muž – nemocenská (ze základu 40 tis. hrubého)", amount: 25000, zero: false },
+            { name: "Muž – zahraniční diety (v nemoci 0 Kč)", amount: 0, zero: true },
+            { name: "Žena – čistá mzda", amount: 23000, zero: false }
+        ],
+        extraExpenses: [
+            { id: "meds", name: "Doplatky za léky, pomůcky a cesty k lékařům", desc: "Povinný nový výdaj spojený s léčbou (30 000 Kč / rok)", amount: 2500 }
+        ]
+    },
+    {
+        title: "Rok 2028: Přiznání invalidity III. stupně",
+        badge: "Fáze 2 – Invalidita",
+        badgeClass: "badge-2",
+        cardClass: "stage-2",
+        text: "Po roce nemoci muž nemůže řídit kamion ani pracovat. Stát přiznává <strong>invalidní důchod III. stupně (19 000 Kč)</strong>. Všechny vaše úpravy rozpočtu provedené v předchozím roce zůstávají zachovány – včetně případných nedoplatků za energie a splátek dluhu.",
+        task: "Úkol skupiny: Vyrovnejte rozpočet v roce 2028. Můžete dočerpat zbylou rezervu, prodat auto nebo navýšit úvazek ženy na plný (+10 000 Kč).",
+        yearLabel: "Rok 2028",
+        incomes: [
+            { name: "Muž – invalidní důchod III. stupně", amount: 19000, zero: false },
+            { name: "Muž – příjem z práce / diety", amount: 0, zero: true },
+            { name: "Žena – čistá mzda", amount: 23000, zero: false }
+        ],
+        extraExpenses: [
+            { id: "meds2", name: "Pravidelné léky a rehabilitace", desc: "Trvalé náklady na udržovací léčbu", amount: 2000 }
+        ],
+        actions: [
+            { id: "sellCar", label: "Prodat rodinné auto (ušetří benzín, POV, havarijko i servis)", effectExpenseCat: "doprava", active: false },
+            { id: "wifeFullTime", label: "Žena přejde na plný úvazek (+10 000 Kč čistého, ale méně času na péči)", incomeBonus: 10000, active: false }
+        ]
+    },
+    {
+        title: "Rok 2029: Zhoršení stavu a nesoběstačnost (III. stupeň)",
+        badge: "Fáze 3 – Nesoběstačnost",
+        badgeClass: "badge-3",
+        cardClass: "stage-3",
+        text: "Zdravotní stav muže se zhoršil – nezvládá 7 z 10 základních životních potřeb. Stát přiznává <strong>Příspěvek na péči III. stupně (14 800 Kč)</strong>. Terénní pečovatelka na 6 hodin denně v pracovní dny ale stojí <strong>25 000 Kč měsíčně</strong>.",
+        task: "Úkol skupiny: Rozhodněte osud rodiny. Zaplatíte pečovatelku (doplatek +10 200 Kč/měs.), nebo žena dá výpověď a zůstane doma (ztráta její mzdy)?",
+        yearLabel: "Rok 2029",
+        incomes: [
+            { name: "Muž – invalidní důchod III. stupně", amount: 19000, zero: false },
+            { name: "Stát – příspěvek na péči III. stupeň", amount: 14800, zero: false },
+            { name: "Žena – čistá mzda", amount: 23000, zero: false }
+        ],
+        extraExpenses: [
+            { id: "care", name: "Terénní pečovatelská služba (6 hod./den v prac. dny)", desc: "130 hod./měsíc × 192 Kč/hod. (nutné, pokud žena chodí do práce)", amount: 25000 },
+            { id: "meds3", name: "Zdravotní pomůcky, hygiena a léky", desc: "Zvýšené náklady při nesoběstačnosti", amount: 3000 }
+        ],
+        actions: [
+            { id: "wifeQuit", label: "Žena dá výpověď a pečuje sama (odpadne pečovatelka 25 tis., ale žena má 0 Kč mzdu)", wifeQuits: true, active: false }
+        ]
+    }
+];
+
+// Všechny upravitelné položky mají krok po 100 Kč (step: 100) a zachované původní minimum
+const baseExpenses = [
+    { id: "hypo", cat: "1. Bydlení", name: "Splátka hypotéky", note: "Fixní závazek bance (nelze snížit)", default: 22000, min: 22000, locked: true },
+    { id: "elec", cat: "1. Bydlení", name: "Elektřina (zálohy)", note: "Pozor: o sníženou zálohu přijde další rok nedoplatek!", default: 3400, min: 2400, locked: false },
+    { id: "gas", cat: "1. Bydlení", name: "Plyn / teplo (zálohy)", note: "Pozor: o sníženou zálohu přijde další rok nedoplatek!", default: 3100, min: 2100, locked: false },
+    { id: "water", cat: "1. Bydlení", name: "Voda, stočné, odpady", note: "Fixní platba pro 4 osoby", default: 1100, min: 1100, locked: true },
+    { id: "ins_prop", cat: "1. Bydlení", name: "Pojištění nemovitosti (stavby)", note: "Povinná podmínka hypotéky (vinkulace bance)", default: 400, min: 400, locked: true },
+    { id: "ins_home", cat: "1. Bydlení", name: "Pojištění domácnosti (vybavení)", note: "Není podmínkou hypotéky – lze v krizi zrušit", default: 300, min: 0, locked: false },
+
+    { id: "food", cat: "2. Jídlo a drogerie", name: "Nákupy potravin (4 osoby)", note: "Základ 14 500 Kč (minimum pro 4 lidi cca 10 000 Kč)", default: 14500, min: 10000, locked: false },
+    { id: "drugstore", cat: "2. Jídlo a drogerie", name: "Drogerie a kosmetika", note: "Lze omezit na základní hygienu", default: 2000, min: 1000, locked: false },
+
+    { id: "fuel", cat: "3. Doprava", name: "Pohonné hmoty (auto)", note: "Rozvoz dětí, nákupy, cesty k lékaři", default: 3800, min: 2000, locked: false },
+    { id: "car_pov", cat: "3. Doprava", name: "Povinné ručení auta", note: "Ze zákona povinné (dokud rodina vlastní auto)", default: 500, min: 500, locked: true },
+    { id: "car_hav", cat: "3. Doprava", name: "Havarijní pojištění auta", note: "Dobrovolné – lze v krizi zrušit", default: 800, min: 0, locked: false },
+    { id: "car_srv", cat: "3. Doprava", name: "Servis, pneu a údržba auta (průměr/měs.)", note: "Lze odložit / zrušit pravidelný servis", default: 600, min: 0, locked: false },
+
+    { id: "mobile", cat: "4. Služby a média", name: "Mobilní tarify (4 osoby)", note: "Lze přejít na levnější tarify / předplacenky", default: 1800, min: 800, locked: false },
+    { id: "net", cat: "4. Služby a média", name: "Domácí internet a TV", note: "Internet děti potřebují do školy", default: 900, min: 500, locked: false },
+    { id: "stream", cat: "4. Služby a média", name: "Streamovací služby (Netflix, Spotify)", note: "Zbytný výdaj – lze okamžitě zrušit", default: 600, min: 0, locked: false },
+
+    { id: "school", cat: "5. Děti a škola", name: "Školní obědy a družina (2 děti)", note: "Nutný výdaj pro školáky", default: 2200, min: 2200, locked: true },
+    { id: "hobbies", cat: "5. Děti a škola", name: "Kroužky, sporty a ZUŠ (2 děti)", note: "Zbytné, ale bolestivé pro děti", default: 3600, min: 0, locked: false },
+    { id: "clothes", cat: "5. Děti a škola", name: "Oblečení, obuv a školní pomůcky", note: "Děti rostou, lze omezit na minimum / bazar", default: 3200, min: 1000, locked: false },
+    { id: "pocket", cat: "5. Děti a škola", name: "Kapesné pro děti", note: "Lze zrušit", default: 600, min: 0, locked: false },
+
+    { id: "health_reg", cat: "6. Zdraví a osobní", name: "Běžné léky, vitamíny, zubař (rodina)", note: "Základní péče pro ostatní členy rodiny", default: 1000, min: 500, locked: false },
+    { id: "hair", cat: "6. Zdraví a osobní", name: "Kadeřník, osobní péče", note: "Lze zrušit (stříhání doma)", default: 1200, min: 0, locked: false },
+
+    { id: "leisure", cat: "7. Volný čas", name: "Restaurace, káva, kino, výlety", note: "Zbytný výdaj – lze okamžitě zrušit", default: 4400, min: 0, locked: false },
+
+    { id: "stavebko", cat: "8. Finanční produkty", name: "Stavební spoření (2 děti)", note: "Lze přerušit / ukončit", default: 3000, min: 0, locked: false },
+    { id: "penzijko", cat: "8. Finanční produkty", name: "Doplňkové penzijní spoření (muž + žena)", note: "Lze přerušit", default: 2000, min: 0, locked: false },
+    { id: "saving_res", cat: "8. Finanční produkty", name: "Tvorba rezervy (dovolená, Vánoce, opravy)", note: "V krizi se okamžitě ruší", default: 3000, min: 0, locked: false }
+];
+
+let currentStage = 0;
+
+// Uchovává hodnoty výdajů pro každý rok zvlášť (0, 1, 2, 3), aby přepínání záložek NIKDY zpětně nepřepsalo jiný rok!
+// Když uživatel upraví položku v roce s, propíše se dopředu do let s+1, s+2 (pokud tam ještě nebyla změněna), ale NIKDY zpětně do s-1.
+let stageExpenses = stages.map(() => {
+    const obj = {};
+    baseExpenses.forEach(e => obj[e.id] = e.default);
+    return obj;
+});
+
+// Sleduje, zda uživatel v pozdějším roce položku sám ručně přepsal
+let userOverridden = stages.map(() => ({}));
+
+// Měsíční výběr z rezervy pro fáze 1, 2, 3
+let reserveDraw = [0, 0, 0, 0];
+
+function formatKc(num) {
+    return Math.round(num).toLocaleString('cs-CZ') + ' Kč';
+}
+
+// Vypočítá stav na konci každého roku postupně (0 -> 1 -> 2 -> 3)
+function computeTimeline() {
+    const timeline = [];
+    let currentReserve = INITIAL_RESERVE;
+    let accumulatedLoanPrincipal = 0;
+
+    for (let s = 0; s < stages.length; s++) {
+        const st = stages[s];
+        const startReserve = Math.max(0, currentReserve);
+        // Max měsíční výběr z rezervy (zaokrouhleno dolů na celé stovky, aby 12 * výběr nepřesáhlo rezervu)
+        const maxMonthlyDraw = Math.floor((startReserve / 12) / 100) * 100;
+        
+        // Oříznutí výběru z rezervy pouze pokud by přesáhl aktuálně dostupnou rezervu
+        let activeDraw = (s === 0) ? 0 : Math.min(reserveDraw[s], maxMonthlyDraw);
+        if (s > 0 && reserveDraw[s] > maxMonthlyDraw) {
+            reserveDraw[s] = activeDraw;
+        }
+
+        // Příjmy
+        let baseInc = 0;
+        const wifeQuitActive = (stages[3].actions && stages[3].actions[0].active);
+        const wifeFullTimeActive = (stages[2].actions && stages[2].actions[1].active);
+
+        st.incomes.forEach(inc => {
+            let amt = inc.amount;
+            if (s === 3 && wifeQuitActive && inc.name.includes("Žena")) {
+                amt = 0;
+            }
+            baseInc += amt;
+        });
+
+        // Pokud žena přešla na plný úvazek v roce 2028 (+10 000 Kč), platí to i v roce 2029 (pokud v roce 2029 nedala výpověď)
+        let wifeBonusApplied = 0;
+        if (s === 2 && wifeFullTimeActive) {
+            wifeBonusApplied = 10000;
+        } else if (s === 3 && wifeFullTimeActive && !wifeQuitActive) {
+            wifeBonusApplied = 10000;
+        }
+        baseInc += wifeBonusApplied;
+
+        const totalInc = baseInc + activeDraw;
+
+        // Běžné výdaje pro rok s
+        let regExp = 0;
+        const carSold = (s >= 2 && stages[2].actions[0].active);
+        baseExpenses.forEach(item => {
+            let val = (s === 0) ? item.default : stageExpenses[s][item.id];
+            if (carSold && ["fuel", "car_pov", "car_hav", "car_srv"].includes(item.id)) {
+                val = 0;
+            }
+            regExp += val;
+        });
+
+        // Nedoplatek za energie z předchozího roku (pokud snížili zálohy v předchozím roce s-1)
+        let energyArrearsMonthly = 0;
+        if (s >= 2) {
+            const prevElecCut = 3400 - stageExpenses[s - 1]["elec"];
+            const prevGasCut = 3100 - stageExpenses[s - 1]["gas"];
+            energyArrearsMonthly = Math.max(0, prevElecCut) + Math.max(0, prevGasCut);
+        }
+
+        // Splátka bankovní půjčky vzniklé z nepokrytého mínusu z předchozích let
+        const loanMonthlyPayment = calcMonthlyLoanPayment(accumulatedLoanPrincipal, BANK_LOAN_APR, LOAN_YEARS);
+
+        // Mimořádné výdaje dané fáze
+        let stageExtra = 0;
+        if (st.extraExpenses) {
+            st.extraExpenses.forEach(ex => {
+                let waived = (s === 3 && wifeQuitActive && ex.id === "care");
+                if (!waived) stageExtra += ex.amount;
+            });
+        }
+
+        const totalExp = regExp + stageExtra + energyArrearsMonthly + loanMonthlyPayment;
+        const monthlyBalance = totalInc - totalExp;
+        const yearBalance = monthlyBalance * 12;
+
+        // Správný výpočet zůstatku finanční rezervy:
+        // Od počáteční rezervy se odečte to, co rodina během 12 měsíců vybrala (activeDraw * 12).
+        // Pokud měla rodina přebytek (monthlyBalance > 0), přebytek se přičte k rezervě.
+        let endReserve = startReserve - (activeDraw * 12);
+        if (monthlyBalance > 0) {
+            endReserve += yearBalance;
+        }
+        endReserve = Math.max(0, Math.round(endReserve));
+
+        // Pokud je měsíční bilance v mínusu (účty jdou do mínusu), vzniká nový dluh pro další rok
+        const newDeficitYear = (monthlyBalance < 0) ? Math.abs(yearBalance) : 0;
+
+        timeline.push({
+            startReserve,
+            maxMonthlyDraw,
+            activeDraw,
+            baseInc,
+            wifeBonusApplied,
+            totalInc,
+            regExp,
+            stageExtra,
+            energyArrearsMonthly,
+            loanPrincipalIn: accumulatedLoanPrincipal,
+            loanMonthlyPayment,
+            totalExp,
+            monthlyBalance,
+            yearBalance,
+            endReserve,
+            newDeficitYear
+        });
+
+        currentReserve = endReserve;
+        accumulatedLoanPrincipal += newDeficitYear;
+    }
+
+    return timeline;
+}
+
+function setStage(idx) {
+    currentStage = idx;
+    document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', i === idx);
+    });
+    renderAll();
+}
+
+function resetAllStages() {
+    stageExpenses = stages.map(() => {
+        const obj = {};
+        baseExpenses.forEach(e => obj[e.id] = e.default);
+        return obj;
+    });
+    userOverridden = stages.map(() => ({}));
+    reserveDraw = [0, 0, 0, 0];
+    stages.forEach(st => {
+        if (st.actions) st.actions.forEach(a => a.active = false);
+    });
+    renderAll();
+}
+
+// Změna výdaje v aktuálním roce:
+// 1) Nikdy nemění předchozí roky (< currentStage)
+// 2) Propíše se do budoucích let (> currentStage), pokud je tam uživatel ještě sám nepřepsal
+function setExpenseValue(id, newVal) {
+    if (currentStage === 0) return;
+    const item = baseExpenses.find(e => e.id === id);
+    const clamped = Math.max(item.min, Math.min(item.default, Math.round(newVal / 100) * 100));
+    
+    stageExpenses[currentStage][id] = clamped;
+    userOverridden[currentStage][id] = true;
+
+    for (let future = currentStage + 1; future < stages.length; future++) {
+        if (!userOverridden[future][id]) {
+            stageExpenses[future][id] = clamped;
+        }
+    }
+    renderAll();
+}
+
+function stepExpense(id, delta) {
+    const cur = stageExpenses[currentStage][id];
+    setExpenseValue(id, cur + delta);
+}
+
+function toggleCutZero(id, minVal, defaultVal) {
+    const cur = stageExpenses[currentStage][id];
+    const target = (cur > minVal) ? minVal : defaultVal;
+    setExpenseValue(id, target);
+}
+
+function updateReserveDraw(val) {
+    reserveDraw[currentStage] = Math.round(parseInt(val, 10) / 100) * 100;
+    renderAll();
+}
+
+function stepReserveDraw(delta) {
+    const timeline = computeTimeline();
+    const maxDraw = timeline[currentStage].maxMonthlyDraw;
+    const nextVal = Math.max(0, Math.min(maxDraw, reserveDraw[currentStage] + delta));
+    reserveDraw[currentStage] = nextVal;
+    renderAll();
+}
+
+function toggleAction(actionIdx) {
+    const act = stages[currentStage].actions[actionIdx];
+    act.active = !act.active;
+    renderAll();
+}
+
+function renderAll() {
+    const timeline = computeTimeline();
+    const st = stages[currentStage];
+    const data = timeline[currentStage];
+
+    // Story card
+    const storyBox = document.getElementById('story-box');
+    storyBox.className = 'story-card ' + st.cardClass;
+    storyBox.innerHTML = `
+        <div class="story-title">
+            <span>${st.title}</span>
+            <span class="badge ${st.badgeClass}">${st.badge}</span>
+        </div>
+        <div class="story-text">${st.text}</div>
+        <div class="story-task">${st.task}</div>
+    `;
+
+    // Reserve withdrawal box (top)
+    const resBox = document.getElementById('reserve-withdrawal-card');
+    if (currentStage > 0) {
+        resBox.style.display = 'block';
+        document.getElementById('reserve-avail-text').innerText = `Dostupná rezerva na startu roku: ${formatKc(data.startReserve)}`;
+        const slider = document.getElementById('reserve-slider');
+        slider.max = data.maxMonthlyDraw;
+        slider.value = data.activeDraw;
+        slider.disabled = (data.maxMonthlyDraw === 0);
+        document.getElementById('reserve-draw-val').innerText = `${formatKc(data.activeDraw)} / měs.`;
+    } else {
+        resBox.style.display = 'none';
+    }
+
+    // Incomes
+    document.getElementById('income-badge').innerText = st.yearLabel;
+    let incHtml = '';
+    const wifeQuitActive = (stages[3].actions && stages[3].actions[0].active);
+
+    st.incomes.forEach(inc => {
+        let amt = inc.amount;
+        let note = '';
+        if (currentStage === 3 && wifeQuitActive && inc.name.includes("Žena")) {
+            amt = 0;
+            note = ' (dala výpověď kvůli péči)';
+        }
+        incHtml += `
+            <div class="income-row ${inc.zero || amt === 0 ? 'zero' : ''}">
+                <span>${inc.name}${note}</span>
+                <strong>${formatKc(amt)}</strong>
+            </div>
+        `;
+    });
+
+    if (data.wifeBonusApplied > 0) {
+        incHtml += `
+            <div class="income-row" style="color: var(--success);">
+                <span>Navýšení úvazku ženy na 1,0</span>
+                <strong>+${formatKc(data.wifeBonusApplied)}</strong>
+            </div>
+        `;
+    }
+
+    if (currentStage > 0) {
+        incHtml += `
+            <div class="income-row" style="color: #b45309; background: #fffbeb; padding: 6px 4px; border-radius: 4px;">
+                <span>Čerpání z vlastní rezervy (12 × ${formatKc(data.activeDraw)} = ${formatKc(data.activeDraw * 12)}/rok)</span>
+                <strong>+${formatKc(data.activeDraw)}</strong>
+            </div>
+        `;
+    }
+    document.getElementById('income-list').innerHTML = incHtml;
+
+    // Extra stage box (mandatory medical/care costs + automatic carry-over penalties + action switches)
+    const extraBox = document.getElementById('extra-stage-box');
+    const hasCarryOver = (data.energyArrearsMonthly > 0 || data.loanMonthlyPayment > 0);
+    if ((st.extraExpenses && st.extraExpenses.length > 0) || (st.actions && st.actions.length > 0) || hasCarryOver) {
+        let html = '<div class="extra-box">';
+        html += '<h4>Mimořádné výdaje, přenesené dopady a rozhodnutí</h4>';
+        
+        if (st.extraExpenses) {
+            st.extraExpenses.forEach(ex => {
+                let isWaived = (currentStage === 3 && wifeQuitActive && ex.id === "care");
+                html += `<p style="margin-top:6px; ${isWaived ? 'text-decoration:line-through; opacity:0.6;' : ''}">
+                    <strong>+${formatKc(ex.amount)} / měs.:</strong> ${ex.name} <br><span style="font-size:0.75rem;">(${ex.desc})</span>
+                </p>`;
+            });
+        }
+
+        if (data.energyArrearsMonthly > 0) {
+            html += `<p style="margin-top:8px; padding-top:6px; border-top:1px dashed #fca5a5;">
+                <strong>+${formatKc(data.energyArrearsMonthly)} / měs.:</strong> Nedoplatek za energie z minulého roku <br>
+                <span style="font-size:0.75rem;">(V minulém roce jste snížili zálohy na elektřinu/plyn – dodavatel nyní vyúčtoval nedoplatek ${formatKc(data.energyArrearsMonthly * 12)} za rok.)</span>
+            </p>`;
+        }
+
+        if (data.loanMonthlyPayment > 0) {
+            html += `<p style="margin-top:8px; padding-top:6px; border-top:1px dashed #fca5a5;">
+                <strong>+${formatKc(data.loanMonthlyPayment)} / měs.:</strong> Splátka bankovní půjčky na pokrytí dluhu (${formatKc(data.loanPrincipalIn)}) <br>
+                <span style="font-size:0.75rem;">(Nepokrytý mínus na účtu z předchozích let přešel do spotřebitelského úvěru s úrokem 8,9 % p.a. na 5 let.)</span>
+            </p>`;
+        }
+
+        if (st.actions) {
+            st.actions.forEach((act, idx) => {
+                html += `
+                    <div class="toggle-row">
+                        <span class="toggle-label">${act.label}</span>
+                        <label class="switch">
+                            <input type="checkbox" ${act.active ? 'checked' : ''} onchange="toggleAction(${idx})">
+                            <span class="slider-sw"></span>
+                        </label>
+                    </div>
+                `;
+            });
+        }
+        html += '</div>';
+        extraBox.innerHTML = html;
+    } else {
+        extraBox.innerHTML = '';
+    }
+
+    // Expenses list
+    const expList = document.getElementById('expense-list');
+    let expHtml = '';
+    let lastCat = '';
+    const carSold = (currentStage >= 2 && stages[2].actions[0].active);
+
+    baseExpenses.forEach(item => {
+        if (item.cat !== lastCat) {
+            expHtml += `<div class="cat-title">${item.cat}</div>`;
+            lastCat = item.cat;
+        }
+        const isCarItem = ["fuel", "car_pov", "car_hav", "car_srv"].includes(item.id);
+        const curVal = (currentStage === 0) ? item.default : (carSold && isCarItem ? 0 : stageExpenses[currentStage][item.id]);
+        const isCut = curVal < item.default;
+        const isMin = curVal === item.min;
+
+        let controlHtml = '';
+        if (currentStage === 0) {
+            controlHtml = `<span class="locked-tag">Výchozí rozpočet (přepněte na Rok 2027)</span>`;
+        } else if (carSold && isCarItem) {
+            controlHtml = `<span class="locked-tag" style="color:var(--success); border-color:#86efac;">Auto prodáno – položka zrušena</span>`;
+        } else if (item.locked) {
+            controlHtml = `<span class="locked-tag">Fixní položka – nelze snížit</span>`;
+        } else {
+            const btnText = item.min === 0 ? (isMin ? 'Obnovit' : 'Zrušit (0 Kč)') : (isMin ? 'Obnovit' : `Minimum (${formatKc(item.min)})`);
+            controlHtml = `
+                <div class="slider-wrap">
+                    <button class="step-btn" onclick="stepExpense('${item.id}', -100)">−</button>
+                    <input type="range" min="${item.min}" max="${item.default}" step="100" value="${curVal}" oninput="setExpenseValue('${item.id}', this.value)">
+                    <button class="step-btn" onclick="stepExpense('${item.id}', 100)">+</button>
+                    <button class="cut-btn ${isMin ? 'active' : ''}" onclick="toggleCutZero('${item.id}', ${item.min}, ${item.default})">${btnText}</button>
+                </div>
+            `;
+        }
+
+        expHtml += `
+            <div class="expense-item">
+                <div class="exp-top">
+                    <div>
+                        <span class="exp-name">${item.name}</span>
+                        <span class="exp-note">${item.note}</span>
+                    </div>
+                    <div class="exp-val ${isCut ? 'cut' : ''}">
+                        ${formatKc(curVal)}
+                        ${isCut ? `<div style="font-size:0.68rem; font-weight:400;">(úspora ${formatKc(item.default - curVal)})</div>` : ''}
+                    </div>
+                </div>
+                ${controlHtml}
+            </div>
+        `;
+    });
+    expList.innerHTML = expHtml;
+
+    // Totals & Bottom Dashboard
+    const saved = 80000 - data.regExp;
+    document.getElementById('total-income').innerText = formatKc(data.totalInc);
+    document.getElementById('total-expense').innerText = formatKc(data.totalExp);
+    document.getElementById('cut-summary').innerText = `Ušetřeno škrty: ${formatKc(saved)}`;
+
+    const elBal = document.getElementById('val-balance');
+    const boxBal = document.getElementById('box-balance');
+    elBal.innerText = (data.monthlyBalance > 0 ? '+' : '') + formatKc(data.monthlyBalance);
+    boxBal.className = 'stat-box ' + (data.monthlyBalance < 0 ? 'deficit' : (data.monthlyBalance > 0 ? 'surplus' : ''));
+
+    const elYear = document.getElementById('val-year');
+    const boxYear = document.getElementById('box-year');
+    elYear.innerText = (data.yearBalance > 0 ? '+' : '') + formatKc(data.yearBalance);
+    boxYear.className = 'stat-box ' + (data.yearBalance < 0 ? 'deficit' : (data.yearBalance > 0 ? 'surplus' : ''));
+
+    const elRes = document.getElementById('val-reserve');
+    const boxRes = document.getElementById('box-reserve');
+    if (data.endReserve === 0 && currentStage > 0) {
+        elRes.innerText = '0 Kč (VYČERPÁNO)';
+        boxRes.className = 'stat-box warn';
+    } else {
+        elRes.innerText = formatKc(data.endReserve);
+        boxRes.className = 'stat-box ' + (data.endReserve < data.startReserve ? 'warn' : 'surplus');
+    }
+
+    // Warning alert in bottom bar when account is in minus
+    const alertBox = document.getElementById('bottom-alert');
+    if (currentStage > 0 && data.monthlyBalance < 0) {
+        const deficitTotal = Math.abs(data.yearBalance);
+        const nextLoanPay = calcMonthlyLoanPayment(deficitTotal, BANK_LOAN_APR, LOAN_YEARS);
+        alertBox.style.display = 'block';
+        alertBox.innerHTML = `⚠️ POZOR: Účet je v mínusu! Další rok naskočí bankovní půjčka na dluh ${formatKc(deficitTotal)} (úrok 8,9 % p.a. = splátka +${formatKc(nextLoanPay)}/měs.)!`;
+    } else {
+        alertBox.style.display = 'none';
+    }
+}
+
+// Init
+renderAll();
+</script>
+</body>
+</html>
